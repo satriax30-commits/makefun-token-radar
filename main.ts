@@ -1,9 +1,10 @@
-// Token Radar (radar-2): the entrypoint make.fun runs.
+// Token Radar (radar-3): the entrypoint make.fun runs.
 //
-// Reads the sealed snapshot from /input/snapshot.json (or --input <file|dir>), scores every
-// rankable pre-token protocol with the model in lib/model.ts, and writes the entry's outputs:
+// Reads the sealed snapshot from /input/snapshot.json (or --input <file|dir>), fits the value model
+// and the odds table on the snapshot itself with the model in lib/model.ts, and writes the entry's
+// outputs:
 //
-//   /output/board.json    the ranked board (rows with implied values and farm plans)
+//   /output/board.json    the ranked board (rows with fitted values, odds, implied values, farm plans)
 //   /output/data.js       the same board, compact, for the dashboard to read
 //   /output/dashboard/    a copy of this repository's dashboard/ (the static page)
 //   /output/screenshots/  a copy of this repository's screenshots/ (board, detail, filtered)
@@ -162,6 +163,7 @@ const top3 = board
 
 process.stdout.write(
   `token radar: ${snapshot.protocols.length} protocols, ${snapshot.watchlist.length} on the watchlist, ${board.length} rows scored (${radar.early_size} early, ${radar.set_aside_size} products set aside, ${radar.live_size} live set aside)\n` +
+    `token radar: fitted log10(mcap) = ${radar.fit.coefficients.join(' + ')} on ${radar.fit.n_fit} tokenized protocols, R2 ${radar.fit.r_squared}, held-out miss x${radar.fit.heldout_a_median_miss} / x${radar.fit.heldout_b_median_miss}, walk-forward x${radar.fit.walkforward_median_miss} (starter x${radar.fit.starter_a_median_miss} / x${radar.fit.starter_b_median_miss} / x${radar.fit.starter_walkforward_median_miss})\n` +
     `token radar: wrote ${join(out, 'board.json')}, ${join(out, 'data.js')}, ${join(out, 'dashboard')} (${dashFiles.length} files), ${join(out, 'screenshots')} (${shots.length} images) and ${join(out, 'dossier.json')}\n` +
     `token radar: ${selfCheck}\n` +
     `token radar: top 3: ${top3}\n`,
